@@ -72,6 +72,10 @@ nothing pre-configured but the `/mcp` URL:
    ```
 
    A loopback `http://localhost:<port>/...` redirect URI is accepted; listen on that port for the code.
+   **On test and uat use `http://[::1]:<port>/callback` instead** (and bind the listener to `::1`): the
+   AWS WAF in front of those hosts answers `403 Forbidden` (`Server: awselb/2.0`) to any request whose
+   body or query carries `http://localhost` or an IPv4 URL, so both `register` and `authorize` fail with
+   the `localhost` form. The IPv6 loopback passes the WAF and the server accepts it as loopback.
 4. `GET {authorization_endpoint}?response_type=code&client_id=…&redirect_uri=…&state=…&code_challenge=…&code_challenge_method=S256`
    **in the user's own browser** (the one holding their live Microsoft/EntraID session — e.g. Claude
    in Chrome, not an isolated agent browser). `S256` is the only challenge method offered. See
